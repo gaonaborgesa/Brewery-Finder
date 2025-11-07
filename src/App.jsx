@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import BreweryCharts from './Components/BreweryCharts.jsx'
 import './App.css'
 
 function App() {
   const [list, setList] = useState(null)
-  const [filteredResults, setFilteredResults] = useState([])
-
   const [searchInput, setSearchInput] = useState("")
   const [stateFilter, setStateFilter] = useState("All")
-
-
 
 
   useEffect(() => {
@@ -32,29 +30,34 @@ function App() {
   // search function
   const searchItems = searchValue => {
     setSearchInput(searchValue)
-    if (searchValue !== "") {
-      const filteredData = list?.filter(brewery =>
-        brewery.state !== "N/A" &&
-        brewery.name !== "N/A" &&
-        brewery.name.toLowerCase().includes(searchValue.toLowerCase()) &&
-        (stateFilter === "All" || brewery.state === stateFilter)
-      )
-      setFilteredResults(filteredData || [])
-    }
   }
 
+  const getFilteredBreweries = () => {
+    if (!list) return[]
 
-
-
-
-  // Calculate statistics
-  const totalBreweries = list?.length || 0
+    return list.filter(brewery =>{
+      
+      if (brewery.state === "N/A" || brewery.name === "N/A") return false
+      
+      if (stateFilter !== "All" && brewery.state !== stateFilter) return false
+      
+      if (searchInput && !brewery.name.toLowerCase().includes(searchInput.toLowerCase())) {
+        return false
+      }
+      return true
+    })
+  }
+  
+  const displayedBreweries = getFilteredBreweries()
+  const totalBreweries = displayedBreweries.length
 
 
   return (
     <>
       <div className="whole-page">
-        <h1>List of Breweries</h1>
+        <h1>Brewery Dashboard</h1>
+
+        <BreweryCharts />
 
         <div className="stats">
           <h2>Summary Statistics</h2>
@@ -80,22 +83,15 @@ function App() {
           ))}
         </select>
 
-
+        <h2>Brewery List</h2>
         <ul>
-          {searchInput.length > 0
-            ? filteredResults
-              .map(brewery => (
-                <li key={brewery.id}>{brewery.name} - {brewery.state}</li>
-              ))
-            : list
-              ?.filter(brewery =>
-                brewery.state !== "N/A" &&
-                brewery.name !== "N/A" &&
-                (stateFilter === "All" || brewery.state === stateFilter)
-              )
-              .map(brewery => (
-                <li key={brewery.id}>{brewery.name} - {brewery.state}</li>
-              ))}
+          {displayedBreweries.map(brewery => (
+            <li key={brewery.id}>
+              <Link to={`/brewDetails/${brewery.id}`}>
+                {brewery.name} --- {brewery.state}
+              </Link>
+            </li>
+          ))}
         </ul>
 
       </div>
